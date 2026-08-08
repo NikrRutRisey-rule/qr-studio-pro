@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Studio Pro · Генератор QR-кодов</title>
+    <meta name="description" content="Создавай стильные QR-коды с градиентами. Бесплатно. Без рекламы.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background: linear-gradient(-45deg, #0f172a, #1e1b4b, #311042, #022c22);
+            background-size: 400% 400%;
+            animation: gradientShift 12s ease infinite;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 24px 28px;
+            width: 100%;
+            max-width: 460px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .title h1 {
+            font-size: 22px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #10b981, #06b6d4, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .title p {
+            color: #94a3b8;
+            font-size: 9px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-top: 1px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .lang-btn {
+            padding: 4px 10px;
+            border-radius: 6px;
+            background: rgba(42, 47, 62, 0.8);
+            border: 1px solid rgba(58, 64, 80, 0.6);
+            color: #94a3b8;
+            font-size: 9px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+        }
+
+        .lang-btn:hover {
+            background: rgba(58, 64, 80, 0.8);
+            color: white;
+        }
+
+        .lang-btn.active {
+            background: linear-gradient(135deg, #10b981, #06b6d4);
+            color: white;
+            border-color: #10b981;
+        }
+
+        .about-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: rgba(42, 47, 62, 0.8);
+            border: 1px solid rgba(58, 64, 80, 0.6);
+            color: #94a3b8;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .about-btn:hover {
+            background: rgba(58, 64, 80, 0.8);
+            color: white;
+            border-color: #10b981;
+        }
+
+        .input-group { margin-bottom: 16px; }
+        .input-group label {
+            display: block;
+            color: #94a3b8;
+            font-size: 9px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 4px;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 10px 14px;
+            background: rgba(13, 17, 23, 0.8);
+            border: 1px solid rgba(42, 47, 62, 0.6);
+            border-radius: 10px;
+            color: white;
+            font-size: 13px;
+            transition: border-color 0.2s;
+            outline: none;
+        }
+        .input-group input:focus { border-color: #10b981; }
+        .input-group input::placeholder { color: #475569; }
+
+        .section-title {
+            color: #94a3b8;
+            font-size: 9px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 8px;
+        }
+
+        .color-grid {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 6px;
+            margin-bottom: 16px;
+            flex-wrap: nowrap;
+        }
+
+        .color-grid::-webkit-scrollbar { height: 3px; }
+        .color-grid::-webkit-scrollbar-track { background: rgba(26, 31, 43, 0.5); }
+        .color-grid::-webkit-scrollbar-thumb { background: #10b981; border-radius: 10px; }
+
+        .color-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+        .color-btn:hover { transform: scale(1.08); }
+        .color-btn.active {
+            border-color: white;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+        }
+
+        .premium-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+        .premium-btn:hover { transform: scale(1.08); }
+        .premium-btn.active {
+            border-color: #fbbf24;
+            box-shadow: 0 0 25px rgba(251, 191, 36, 0.25);
+        }
+
+        .qr-wrapper {
+            background: rgba(13, 17, 23, 0.8);
+            border-radius: 14px;
+            padding: 16px;
+            border: 1px solid rgba(42, 47, 62, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 200px;
+            margin-bottom: 16px;
+        }
+        .qr-wrapper canvas {
+            max-width: 100%;
+            height: auto;
+            border-radius: 6px;
+        }
+
+        .btn-group { display: flex; gap: 10px; }
+        .btn-primary {
+            flex: 1;
+            padding: 12px;
+            background: linear-gradient(135deg, #10b981, #06b6d4);
+            color: white;
+            font-weight: 700;
+            border: none;
+            border-radius: 10px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.2);
+        }
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.35);
+        }
+        .btn-primary:active { transform: scale(0.97); }
+
+        .btn-secondary {
+            padding: 12px 18px;
+            background: rgba(42, 47, 62, 0.8);
+            color: #94a3b8;
+            font-weight: 700;
+            border: none;
+            border-radius: 10px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-secondary:hover {
+            background: rgba(58, 64, 80, 0.8);
+            color: white;
+        }
+
+        .status {
+            text-align: center;
+            margin-top: 14px;
+            font-size: 10px;
+            color: #475569;
+        }
+        .status span { color: #10b981; }
+
+        .footer {
+            margin-top: 16px;
+            width: 100%;
+            max-width: 460px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0 2px 0;
+            border-top: 1px solid rgba(26, 31, 43, 0.5);
+        }
+        .footer p { color: #475569; font-size: 9px; }
+        .footer a {
+            color: #64748b;
+            font-size: 9px;
+            text-decoration: none;
+            transition: color 0.2s;
+            cursor: pointer;
+        }
+        .footer a:hover { color: #10b981; }
+        .footer-links { display: flex; gap: 14px; }
+
+        /* Модалки */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: fadeIn 0.3s ease-out;
+        }
+        .modal-overlay.active { display: flex; }
+
+        .modal {
+            background: rgba(26, 31, 43, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(42, 47, 62, 0.6);
+            border-radius: 18px;
+            padding: 28px;
+            max-width: 460px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        .modal h2 {
+            color: white;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 14px;
+            background: linear-gradient(135deg, #10b981, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .modal h3 {
+            color: #94a3b8;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 14px;
+            margin-bottom: 6px;
+        }
+        .modal p { color: #94a3b8; font-size: 12px; line-height: 1.6; }
+        .modal ul {
+            color: #94a3b8;
+            font-size: 12px;
+            line-height: 1.8;
+            padding-left: 18px;
+        }
+        .modal a {
+            color: #10b981;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .modal a:hover {
+            color: #06b6d4;
+            text-decoration: underline;
+        }
+
+        .modal .project-card {
+            background: rgba(13, 17, 23, 0.8);
+            border: 1px solid rgba(42, 47, 62, 0.6);
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-top: 6px;
+            transition: all 0.2s;
+        }
+        .modal .project-card:hover { border-color: #10b981; }
+        .modal .project-card .name { color: white; font-weight: 600; font-size: 13px; }
+        .modal .project-card .desc { color: #64748b; font-size: 11px; margin-top: 2px; }
+        .modal .project-card .link {
+            color: #10b981;
+            font-size: 10px;
+            word-break: break-all;
+        }
+
+        .modal-close {
+            margin-top: 18px;
+            padding: 8px 20px;
+            background: linear-gradient(135deg, #10b981, #06b6d4);
+            color: white;
+            font-weight: 700;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 12px;
+        }
+        .modal-close:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+        .modal::-webkit-scrollbar { width: 4px; }
+        .modal::-webkit-scrollbar-track { background: rgba(13, 17, 23, 0.5); }
+        .modal::-webkit-scrollbar-thumb { background: #10b981; border-radius: 10px; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeInQR { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        .qr-wrapper canvas { animation: fadeInQR 0.3s ease-out; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Шапка -->
+        <div class="header">
+            <div class="title">
+                <h1 id="siteTitle">QR Studio Pro</h1>
+                <p id="siteSubtitle">Генератор QR-кодов с градиентами</p>
+            </div>
+            <div class="header-actions">
+                <button class="lang-btn active" id="langRu" data-lang="ru">RU</button>
+                <button class="lang-btn" id="langEn" data-lang="en">EN</button>
+                <button class="about-btn" id="aboutBtn">ⓘ</button>
+            </div>
+        </div>
+
+        <!-- Ввод -->
+        <div class="input-group">
+            <label id="inputLabel">Ссылка или текст</label>
+            <input type="text" id="inputText" value="https://example.com" placeholder="Введите данные...">
+        </div>
+
+        <!-- Цвета -->
+        <div class="section-title" id="colorsTitle">Цвета</div>
+        <div class="color-grid" id="colorContainer"></div>
+
+        <!-- Градиенты (бесплатные) -->
+        <div class="section-title" id="gradientTitle">Градиенты</div>
+        <div class="color-grid" id="gradientContainer"></div>
+
+        <!-- QR код -->
+        <div class="qr-wrapper" id="qrWrapper">
+            <canvas id="qrCanvas" width="250" height="250"></canvas>
+        </div>
+
+        <!-- Кнопки -->
+        <div class="btn-group">
+            <button class="btn-primary" id="downloadBtn">⬇ Скачать PNG</button>
+            <button class="btn-secondary" id="resetBtn">↺</button>
+        </div>
+
+        <div class="status" id="statusText">
+            <span>●</span> Готов к работе · Все градиенты бесплатны
+        </div>
+    </div>
+
+    <!-- Футер -->
+    <div class="footer">
+        <p id="footerCopy">© 2026 QR Studio Pro</p>
+        <div class="footer-links">
+            <a id="privacyBtn">Конфиденциальность</a>
+            <a id="termsBtn">Политика</a>
+        </div>
+    </div>
+
+    <!-- Модалка -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <h2 id="modalTitle">О проекте</h2>
+            <div id="modalContent"></div>
+            <button class="modal-close" id="modalClose">Закрыть</button>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // ПЕРЕВОДЫ
+        // ============================================================
+
+        const TRANSLATIONS = {
+            ru: {
+                title: 'QR Studio Pro',
+                subtitle: 'Генератор QR-кодов с градиентами',
+                inputLabel: 'Ссылка или текст',
+                colorsTitle: 'Цвета',
+                gradientTitle: 'Градиенты',
+                downloadBtn: '⬇ Скачать PNG',
+                status: '● Готов к работе · Все градиенты бесплатны',
+                footer: '© 2026 QR Studio Pro',
+                privacy: 'Конфиденциальность',
+                terms: 'Политика',
+                closeBtn: 'Закрыть',
+                aboutTitle: 'О проекте',
+                aboutContent: `
+                    <h3>О проекте</h3>
+                    <p><strong>QR Studio Pro</strong> — это бесплатный генератор QR-кодов с поддержкой градиентов. Создавай стильные QR-коды для любых целей: ссылки, текста, контактов и не только.</p>
+                    <h3>Для чего создан</h3>
+                    <p>Этот сайт создан для тех, кто хочет выделиться. QR-коды с градиентами выглядят современно и привлекают внимание. Идеально для:</p>
+                    <ul><li>Бизнес-презентаций</li><li>Рекламных материалов</li><li>Социальных сетей</li><li>Личного бренда</li></ul>
+                    <h3>Проекты разработчика</h3>
+                    <div class="project-card"><div class="name">🎰 Star Roulette</div><div class="desc">Космическая рулетка с звёздами — игра на удачу</div><a class="link" href="https://nikrrutrisey-rule.github.io/star-roulette/" target="_blank">https://nikrrutrisey-rule.github.io/star-roulette/</a></div>
+                    <h3 style="margin-top:14px;">Контакты</h3>
+                    <p>📱 Telegram канал: <a href="https://t.me/razi_ostn" target="_blank">@razi_ostn</a></p>
+                    <p style="margin-top:6px; font-size:11px; color:#475569;">Подписывайся, чтобы быть в курсе новых проектов и обновлений.</p>
+                `,
+                privacyContent: `
+                    <h3>1. Какие данные мы собираем</h3>
+                    <p><strong>Никакие.</strong> QR Studio Pro работает полностью на вашем устройстве. Мы не отправляем, не сохраняем и не передаём ваши данные.</p>
+                    <h3>2. Что мы не делаем</h3>
+                    <ul><li>Не отправляем данные на сервер</li><li>Не используем куки (cookies)</li><li>Не отслеживаем ваши действия</li><li>Не передаём информацию третьим лицам</li></ul>
+                    <h3>3. Где обрабатываются данные</h3>
+                    <p>Вся обработка происходит <strong>в вашем браузере</strong>. QR-код генерируется локально, используя JavaScript.</p>
+                    <h3>4. Безопасность</h3>
+                    <p>Так как данные не покидают ваше устройство, риск утечки информации отсутствует.</p>
+                    <h3>5. Контакты</h3>
+                    <p>📱 <a href="https://t.me/razi_ostn" target="_blank">Telegram: @razi_ostn</a></p>
+                `,
+                termsContent: `
+                    <h3>1. Использование сервиса</h3>
+                    <p>QR Studio Pro предоставляется <strong>бесплатно</strong> и <strong>без рекламы</strong>. Вы можете использовать его для любых целей.</p>
+                    <h3>2. Ограничения</h3>
+                    <ul><li>Максимальная длина текста — ограничена браузером</li><li>Сервис не гарантирует 100% совместимость со всеми QR-сканерами</li></ul>
+                    <h3>3. Отказ от ответственности</h3>
+                    <p>Мы не несём ответственности за использование сгенерированных QR-кодов. Вы используете сервис на свой страх и риск.</p>
+                    <h3>4. Контакты</h3>
+                    <p>📱 <a href="https://t.me/razi_ostn" target="_blank">Telegram: @razi_ostn</a></p>
+                `
+            },
+            en: {
+                title: 'QR Studio Pro',
+                subtitle: 'QR Code Generator with Gradients',
+                inputLabel: 'Link or text',
+                colorsTitle: 'Colors',
+                gradientTitle: 'Gradients',
+                downloadBtn: '⬇ Download PNG',
+                status: '● Ready to work · All gradients are free',
+                footer: '© 2026 QR Studio Pro',
+                privacy: 'Privacy',
+                terms: 'Terms',
+                closeBtn: 'Close',
+                aboutTitle: 'About Project',
+                aboutContent: `
+                    <h3>About Project</h3>
+                    <p><strong>QR Studio Pro</strong> is a free QR code generator with gradient support. Create stylish QR codes for any purpose: links, text, contacts and more.</p>
+                    <h3>Why it was created</h3>
+                    <p>This site is for those who want to stand out. Gradient QR codes look modern and attract attention. Perfect for:</p>
+                    <ul><li>Business presentations</li><li>Advertising materials</li><li>Social networks</li><li>Personal branding</li></ul>
+                    <h3>Developer Projects</h3>
+                    <div class="project-card"><div class="name">🎰 Star Roulette</div><div class="desc">Space roulette with stars — a game of luck</div><a class="link" href="https://nikrrutrisey-rule.github.io/star-roulette/" target="_blank">https://nikrrutrisey-rule.github.io/star-roulette/</a></div>
+                    <h3 style="margin-top:14px;">Contacts</h3>
+                    <p>📱 Telegram channel: <a href="https://t.me/razi_ostn" target="_blank">@razi_ostn</a></p>
+                    <p style="margin-top:6px; font-size:11px; color:#475569;">Subscribe to stay updated on new projects and updates.</p>
+                `,
+                privacyContent: `
+                    <h3>1. What data we collect</h3>
+                    <p><strong>None.</strong> QR Studio Pro works entirely on your device. We do not send, store or transmit your data.</p>
+                    <h3>2. What we don't do</h3>
+                    <ul><li>Do not send data to the server</li><li>Do not use cookies</li><li>Do not track your actions</li><li>Do not share information with third parties</li></ul>
+                    <h3>3. Where data is processed</h3>
+                    <p>All processing takes place <strong>in your browser</strong>. QR code is generated locally using JavaScript.</p>
+                    <h3>4. Security</h3>
+                    <p>Since data never leaves your device, there is no risk of information leakage.</p>
+                    <h3>5. Contacts</h3>
+                    <p>📱 <a href="https://t.me/razi_ostn" target="_blank">Telegram: @razi_ostn</a></p>
+                `,
+                termsContent: `
+                    <h3>1. Service Usage</h3>
+                    <p>QR Studio Pro is provided <strong>free</strong> and <strong>without ads</strong>. You can use it for any purpose.</p>
+                    <h3>2. Limitations</h3>
+                    <ul><li>Maximum text length — limited by browser</li><li>Service does not guarantee 100% compatibility with all QR scanners</li></ul>
+                    <h3>3. Disclaimer</h3>
+                    <p>We are not responsible for the use of generated QR codes. You use the service at your own risk.</p>
+                    <h3>4. Contacts</h3>
+                    <p>📱 <a href="https://t.me/razi_ostn" target="_blank">Telegram: @razi_ostn</a></p>
+                `
+            }
+        };
+
+        // ============================================================
+        // КОНФИГУРАЦИЯ
+        // ============================================================
+
+        const COLORS = [
+            '#10b981', '#06b6d4', '#3b82f6', '#8b5cf6',
+            '#ec4899', '#f43f5e', '#ef4444', '#f59e0b',
+            '#f97316', '#14b8a6', '#84cc16', '#22d3ee'
+        ];
+
+        const GRADIENTS = [
+            ['#f59e0b', '#ef4444', '#ec4899'],
+            ['#8b5cf6', '#ec4899', '#f43f5e'],
+            ['#3b82f6', '#8b5cf6', '#ec4899'],
+            ['#10b981', '#06b6d4', '#3b82f6'],
+            ['#f59e0b', '#f97316', '#ef4444'],
+            ['#8b5cf6', '#3b82f6', '#06b6d4'],
+            ['#ec4899', '#f43f5e', '#f59e0b'],
+            ['#10b981', '#84cc16', '#06b6d4']
+        ];
+
+        // ============================================================
+        // DOM
+        // ============================================================
+
+        const canvas = document.getElementById('qrCanvas');
+        const ctx = canvas.getContext('2d');
+        const input = document.getElementById('inputText');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const colorContainer = document.getElementById('colorContainer');
+        const gradientContainer = document.getElementById('gradientContainer');
+        const modalOverlay = document.getElementById('modalOverlay');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalContent = document.getElementById('modalContent');
+        const modalClose = document.getElementById('modalClose');
+        const aboutBtn = document.getElementById('aboutBtn');
+        const privacyBtn = document.getElementById('privacyBtn');
+        const termsBtn = document.getElementById('termsBtn');
+        const langRu = document.getElementById('langRu');
+        const langEn = document.getElementById('langEn');
+
+        const translatable = {
+            siteTitle: document.getElementById('siteTitle'),
+            siteSubtitle: document.getElementById('siteSubtitle'),
+            inputLabel: document.getElementById('inputLabel'),
+            colorsTitle: document.getElementById('colorsTitle'),
+            gradientTitle: document.getElementById('gradientTitle'),
+            downloadBtn: document.getElementById('downloadBtn'),
+            statusText: document.getElementById('statusText'),
+            footerCopy: document.getElementById('footerCopy'),
+            privacyBtn: document.getElementById('privacyBtn'),
+            termsBtn: document.getElementById('termsBtn'),
+        };
+
+        // ============================================================
+        // СОСТОЯНИЕ
+        // ============================================================
+
+        let currentColors = ['#10b981'];
+        let currentBg = '#0D1117';
+        let currentLang = 'ru';
+
+        // ============================================================
+        // QR ГЕНЕРАТОР
+        // ============================================================
+
+        function generateQR(text) {
+            const div = document.createElement('div');
+            const qr = new QRCode(div, {
+                text: text || ' ',
+                width: 250,
+                height: 250,
+                colorDark: '#000000',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.H
+            });
+            const tempCanvas = div.querySelector('canvas');
+            if (!tempCanvas) return null;
+            const imageData = tempCanvas.getContext('2d').getImageData(0, 0, 250, 250);
+            div.remove();
+            return imageData;
+        }
+
+        // ============================================================
+        // ОТРИСОВКА QR
+        // ============================================================
+
+        function drawQR() {
+            const text = input.value || ' ';
+            const imageData = generateQR(text);
+            if (!imageData) { drawFallback(text); return; }
+            const data = imageData.data;
+            const size = 250;
+            ctx.clearRect(0, 0, size, size);
+            ctx.fillStyle = currentBg;
+            ctx.fillRect(0, 0, size, size);
+            let grad;
+            if (currentColors.length === 1) {
+                grad = currentColors[0];
+            } else {
+                grad = ctx.createLinearGradient(0, 0, size, size);
+                currentColors.forEach((c, i) => {
+                    grad.addColorStop(i / (currentColors.length - 1), c);
+                });
+            }
+            const cellSize = 4;
+            for (let y = 0; y < size; y += cellSize) {
+                for (let x = 0; x < size; x += cellSize) {
+                    const idx = (y * size + x) * 4;
+                    const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+                    if (r < 128 && g < 128 && b < 128) {
+                        ctx.fillStyle = grad;
+                        ctx.fillRect(x, y, cellSize, cellSize);
+                    }
+                }
+            }
+        }
+
+        function drawFallback(text) {
+            ctx.clearRect(0, 0, 250, 250);
+            ctx.fillStyle = currentBg;
+            ctx.fillRect(0, 0, 250, 250);
+            ctx.fillStyle = '#475569';
+            ctx.font = '14px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('QR generation', 125, 125);
+        }
+
+        // ============================================================
+        // ПЕРЕВОД
+        // ============================================================
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            const t = TRANSLATIONS[lang];
+            translatable.siteTitle.textContent = t.title;
+            translatable.siteSubtitle.textContent = t.subtitle;
+            translatable.inputLabel.textContent = t.inputLabel;
+            translatable.colorsTitle.textContent = t.colorsTitle;
+            translatable.gradientTitle.textContent = t.gradientTitle;
+            translatable.downloadBtn.textContent = t.downloadBtn;
+            translatable.statusText.innerHTML = t.status;
+            translatable.footerCopy.textContent = t.footer;
+            translatable.privacyBtn.textContent = t.privacy;
+            translatable.termsBtn.textContent = t.terms;
+            modalClose.textContent = t.closeBtn;
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.lang === lang);
+            });
+            input.placeholder = lang === 'ru' ? 'Введите данные...' : 'Enter data...';
+        }
+
+        // ============================================================
+        // ИНТЕРФЕЙС
+        // ============================================================
+
+        function renderColors() {
+            colorContainer.innerHTML = '';
+            COLORS.forEach((color, index) => {
+                const btn = document.createElement('div');
+                btn.className = 'color-btn' + (index === 0 ? ' active' : '');
+                btn.style.background = color;
+                btn.title = color;
+                btn.onclick = () => {
+                    document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+                    document.querySelectorAll('.premium-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentColors = [color];
+                    drawQR();
+                };
+                colorContainer.appendChild(btn);
+            });
+        }
+
+        function renderGradients() {
+            gradientContainer.innerHTML = '';
+            GRADIENTS.forEach((grad, index) => {
+                const btn = document.createElement('div');
+                btn.className = 'premium-btn' + (index === 0 ? ' active' : '');
+                btn.style.background = `linear-gradient(135deg, ${grad.join(', ')})`;
+                btn.title = grad.join(' → ');
+                btn.dataset.colors = JSON.stringify(grad);
+                btn.onclick = () => {
+                    document.querySelectorAll('.premium-btn').forEach(b => b.classList.remove('active'));
+                    document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentColors = JSON.parse(btn.dataset.colors);
+                    drawQR();
+                };
+                gradientContainer.appendChild(btn);
+            });
+        }
+
+        // ============================================================
+        // МОДАЛЬНОЕ ОКНО
+        // ============================================================
+
+        function openModal(title, content) {
+            modalTitle.textContent = title;
+            modalContent.innerHTML = content;
+            modalOverlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            modalOverlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // ============================================================
+        // СОБЫТИЯ
+        // ============================================================
+
+        input.addEventListener('input', drawQR);
+
+        downloadBtn.addEventListener('click', () => {
+            const link = document.createElement('a');
+            link.download = 'qrcode.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        });
+
+        resetBtn.addEventListener('click', () => {
+            input.value = 'https://example.com';
+            currentColors = ['#10b981'];
+            currentBg = '#0D1117';
+            document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.premium-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector('.color-btn')?.classList.add('active');
+            drawQR();
+        });
+
+        langRu.addEventListener('click', () => setLanguage('ru'));
+        langEn.addEventListener('click', () => setLanguage('en'));
+
+        aboutBtn.addEventListener('click', () => {
+            const t = TRANSLATIONS[currentLang];
+            openModal(t.aboutTitle, t.aboutContent);
+        });
+
+        privacyBtn.addEventListener('click', () => {
+            const t = TRANSLATIONS[currentLang];
+            openModal(t.privacy, t.privacyContent);
+        });
+
+        termsBtn.addEventListener('click', () => {
+            const t = TRANSLATIONS[currentLang];
+            openModal(t.terms, t.termsContent);
+        });
+
+        modalClose.addEventListener('click', closeModal);
+        modalOverlay.addEventListener('click', (e) => {
+            if (e.target === modalOverlay) closeModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        // ============================================================
+        // ЗАПУСК
+        // ============================================================
+
+        renderColors();
+        renderGradients();
+        setLanguage('ru');
+        drawQR();
+    </script>
+</body>
+</html>
